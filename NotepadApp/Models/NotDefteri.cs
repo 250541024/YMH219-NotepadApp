@@ -99,6 +99,26 @@ namespace NotepadApp.Models
         }
 
         /// <summary>
+        /// Başka bir dosyadan okunan notları mevcut notlara ekler (içe aktarma). Zaten var olan
+        /// (aynı Id) veya geçersiz notlar eklenmez. Eklenen not sayısını döndürür.
+        /// </summary>
+        public int Birlestir(IEnumerable<Not> eklenecek)
+        {
+            int eklenen = 0;
+            foreach (Not not in eklenecek ?? Enumerable.Empty<Not>())
+            {
+                if (not == null || !not.GecerliMi() || Bul(not.Id) != null)
+                    continue;
+                notlar.Add(not);
+                eklenen++;
+            }
+
+            if (eklenen > 0)
+                Degisti?.Invoke(this, new NotDefteriDegistiEventArgs(NotIslemi.Yuklendi, null));
+            return eklenen;
+        }
+
+        /// <summary>
         /// Aranan metne (başlık/içerik) ve kategoriye göre süzülmüş notlar; en son düzenlenen üstte.
         /// kategori null veya boşsa tüm kategoriler.
         /// </summary>
