@@ -39,6 +39,19 @@ namespace NotepadApp
             lblDurum = new System.Windows.Forms.Label();
             lblAltBaslik = new System.Windows.Forms.Label();
             lblBaslik = new System.Windows.Forms.Label();
+            txtAra = new System.Windows.Forms.TextBox();
+            cmbKategoriFiltre = new System.Windows.Forms.ComboBox();
+            tsBicim = new System.Windows.Forms.ToolStrip();
+            tsbKalin = new System.Windows.Forms.ToolStripButton();
+            tsbItalik = new System.Windows.Forms.ToolStripButton();
+            tsbAltiCizili = new System.Windows.Forms.ToolStripButton();
+            tsbUstuCizili = new System.Windows.Forms.ToolStripButton();
+            tsAyrac1 = new System.Windows.Forms.ToolStripSeparator();
+            tsbMadde = new System.Windows.Forms.ToolStripButton();
+            tsAyrac2 = new System.Windows.Forms.ToolStripSeparator();
+            tsdRenk = new System.Windows.Forms.ToolStripDropDownButton();
+            tsAyrac3 = new System.Windows.Forms.ToolStripSeparator();
+            tsbBicimTemizle = new System.Windows.Forms.ToolStripButton();
             lstNotlar = new System.Windows.Forms.ListBox();
             btnYeni = new System.Windows.Forms.Button();
             btnSil = new System.Windows.Forms.Button();
@@ -57,6 +70,7 @@ namespace NotepadApp
             tsslNotSayisi = new System.Windows.Forms.ToolStripStatusLabel();
             menuStrip.SuspendLayout();
             pnlHeader.SuspendLayout();
+            tsBicim.SuspendLayout();
             statusStrip.SuspendLayout();
             SuspendLayout();
             //
@@ -214,13 +228,104 @@ namespace NotepadApp
             lstNotlar.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             lstNotlar.IntegralHeight = false;
             lstNotlar.ItemHeight = 50;
-            lstNotlar.Location = new System.Drawing.Point(12, 96);
+            lstNotlar.Location = new System.Drawing.Point(12, 158);
             lstNotlar.Name = "lstNotlar";
-            lstNotlar.Size = new System.Drawing.Size(330, 516);
+            lstNotlar.Size = new System.Drawing.Size(330, 454);
             lstNotlar.TabIndex = 2;
             lstNotlar.DrawItem += LstNotlar_DrawItem;
             lstNotlar.SelectedIndexChanged += LstNotlar_SelectedIndexChanged;
             lstNotlar.KeyDown += LstNotlar_KeyDown;
+            //
+            // txtAra
+            //
+            txtAra.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            txtAra.Location = new System.Drawing.Point(12, 96);
+            txtAra.Name = "txtAra";
+            txtAra.PlaceholderText = "Başlıkta veya içerikte ara…";
+            txtAra.Size = new System.Drawing.Size(330, 26);
+            txtAra.TabIndex = 16;
+            txtAra.TextChanged += TxtAra_TextChanged;
+            //
+            // cmbKategoriFiltre
+            //
+            cmbKategoriFiltre.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            cmbKategoriFiltre.Location = new System.Drawing.Point(12, 128);
+            cmbKategoriFiltre.Name = "cmbKategoriFiltre";
+            cmbKategoriFiltre.Size = new System.Drawing.Size(330, 23);
+            cmbKategoriFiltre.TabIndex = 17;
+            cmbKategoriFiltre.SelectedIndexChanged += CmbKategoriFiltre_SelectedIndexChanged;
+            //
+            // tsBicim
+            //
+            tsBicim.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            tsBicim.AutoSize = false;
+            tsBicim.BackColor = System.Drawing.Color.FromArgb(226, 232, 240);
+            tsBicim.Dock = System.Windows.Forms.DockStyle.None;
+            tsBicim.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
+            tsBicim.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { tsbKalin, tsbItalik, tsbAltiCizili, tsbUstuCizili, tsAyrac1, tsbMadde, tsAyrac2, tsdRenk, tsAyrac3, tsbBicimTemizle });
+            tsBicim.Location = new System.Drawing.Point(356, 168);
+            tsBicim.Name = "tsBicim";
+            tsBicim.Size = new System.Drawing.Size(732, 28);
+            tsBicim.TabIndex = 18;
+            //
+            // tsbKalin
+            //
+            tsbKalin.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            tsbKalin.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+            tsbKalin.Name = "tsbKalin";
+            tsbKalin.Text = "K";
+            tsbKalin.ToolTipText = "Kalın (Ctrl+B)";
+            tsbKalin.Click += TsbKalin_Click;
+            //
+            // tsbItalik
+            //
+            tsbItalik.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            tsbItalik.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Italic);
+            tsbItalik.Name = "tsbItalik";
+            tsbItalik.Text = "T";
+            tsbItalik.ToolTipText = "İtalik (Ctrl+I)";
+            tsbItalik.Click += TsbItalik_Click;
+            //
+            // tsbAltiCizili
+            //
+            tsbAltiCizili.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            tsbAltiCizili.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Underline);
+            tsbAltiCizili.Name = "tsbAltiCizili";
+            tsbAltiCizili.Text = "A";
+            tsbAltiCizili.ToolTipText = "Altı çizili (Ctrl+U)";
+            tsbAltiCizili.Click += TsbAltiCizili_Click;
+            //
+            // tsbUstuCizili
+            //
+            tsbUstuCizili.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            tsbUstuCizili.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Strikeout);
+            tsbUstuCizili.Name = "tsbUstuCizili";
+            tsbUstuCizili.Text = "abc";
+            tsbUstuCizili.ToolTipText = "Üstü çizili";
+            tsbUstuCizili.Click += TsbUstuCizili_Click;
+            //
+            // tsbMadde
+            //
+            tsbMadde.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            tsbMadde.Name = "tsbMadde";
+            tsbMadde.Text = "•  Madde";
+            tsbMadde.ToolTipText = "Madde işaretli liste";
+            tsbMadde.Click += TsbMadde_Click;
+            //
+            // tsdRenk
+            //
+            tsdRenk.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            tsdRenk.Name = "tsdRenk";
+            tsdRenk.Text = "Yazı rengi";
+            tsdRenk.ToolTipText = "Seçili metnin rengi";
+            //
+            // tsbBicimTemizle
+            //
+            tsbBicimTemizle.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            tsbBicimTemizle.Name = "tsbBicimTemizle";
+            tsbBicimTemizle.Text = "Biçimi temizle";
+            tsbBicimTemizle.ToolTipText = "Seçili metnin biçimini kaldır";
+            tsbBicimTemizle.Click += TsbBicimTemizle_Click;
             //
             // btnYeni
             //
@@ -307,12 +412,14 @@ namespace NotepadApp
             rtbIcerik.AcceptsTab = true;
             rtbIcerik.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             rtbIcerik.Font = new System.Drawing.Font("Segoe UI", 11.25F);
-            rtbIcerik.Location = new System.Drawing.Point(356, 168);
+            rtbIcerik.Location = new System.Drawing.Point(356, 198);
             rtbIcerik.Name = "rtbIcerik";
-            rtbIcerik.Size = new System.Drawing.Size(732, 444);
+            rtbIcerik.Size = new System.Drawing.Size(732, 414);
             rtbIcerik.TabIndex = 10;
             rtbIcerik.Text = "";
             rtbIcerik.TextChanged += Duzenleyici_Degisti;
+            rtbIcerik.SelectionChanged += RtbIcerik_SelectionChanged;
+            rtbIcerik.KeyDown += RtbIcerik_KeyDown;
             //
             // btnKaydet
             //
@@ -394,6 +501,9 @@ namespace NotepadApp
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
             ClientSize = new System.Drawing.Size(1100, 700);
+            Controls.Add(tsBicim);
+            Controls.Add(cmbKategoriFiltre);
+            Controls.Add(txtAra);
             Controls.Add(lblDuzenleyiciDurum);
             Controls.Add(btnTxt);
             Controls.Add(btnVazgec);
@@ -421,6 +531,8 @@ namespace NotepadApp
             menuStrip.PerformLayout();
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
+            tsBicim.ResumeLayout(false);
+            tsBicim.PerformLayout();
             statusStrip.ResumeLayout(false);
             statusStrip.PerformLayout();
             ResumeLayout(false);
@@ -451,6 +563,19 @@ namespace NotepadApp
         private System.Windows.Forms.Label lblBaslik;
         private System.Windows.Forms.Label lblAltBaslik;
         private System.Windows.Forms.Label lblDurum;
+        private System.Windows.Forms.TextBox txtAra;
+        private System.Windows.Forms.ComboBox cmbKategoriFiltre;
+        private System.Windows.Forms.ToolStrip tsBicim;
+        private System.Windows.Forms.ToolStripButton tsbKalin;
+        private System.Windows.Forms.ToolStripButton tsbItalik;
+        private System.Windows.Forms.ToolStripButton tsbAltiCizili;
+        private System.Windows.Forms.ToolStripButton tsbUstuCizili;
+        private System.Windows.Forms.ToolStripSeparator tsAyrac1;
+        private System.Windows.Forms.ToolStripButton tsbMadde;
+        private System.Windows.Forms.ToolStripSeparator tsAyrac2;
+        private System.Windows.Forms.ToolStripDropDownButton tsdRenk;
+        private System.Windows.Forms.ToolStripSeparator tsAyrac3;
+        private System.Windows.Forms.ToolStripButton tsbBicimTemizle;
         private System.Windows.Forms.ListBox lstNotlar;
         private System.Windows.Forms.Button btnYeni;
         private System.Windows.Forms.Button btnSil;

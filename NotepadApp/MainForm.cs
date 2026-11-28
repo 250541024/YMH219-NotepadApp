@@ -33,6 +33,11 @@ namespace NotepadApp
         private bool yukleniyor;         // Programın kendi doldurduğu alanlar "değişiklik" sayılmasın
         private bool listeGuncelleniyor; // Liste yenilenirken seçim olayı yok sayılsın
 
+        // Arama ve kategori filtresi (isteğe bağlı özellik)
+        private const string TumKategoriler = "Tüm kategoriler";
+        private string aramaMetni = string.Empty;
+        private string kategoriFiltresi; // null: tüm kategoriler
+
         private string DosyaYolu => depo.VarsayilanDosyaYolu;
 
         public MainForm()
@@ -40,6 +45,8 @@ namespace NotepadApp
             InitializeComponent();
             defter.Degisti += Defter_Degisti;
             lblAltBaslik.Text = "Notlar JSON dosyasında saklanır: " + DosyaYolu;
+            RenkMenusunuOlustur();
+            KategorileriYenile();
         }
 
         protected override void OnShown(EventArgs e)
@@ -241,24 +248,60 @@ namespace NotepadApp
                 lstNotlar.EndUpdate();
                 listeGuncelleniyor = false;
             }
-            tsslNotSayisi.Text = defter.Sayi + " not";
+            bool filtreli = !string.IsNullOrWhiteSpace(aramaMetni) || kategoriFiltresi != null;
+            tsslNotSayisi.Text = !filtreli ? defter.Sayi + " not"
+                : lstNotlar.Items.Count == 0 ? "Aramaya uyan not yok (toplam " + defter.Sayi + ")"
+                : lstNotlar.Items.Count + " / " + defter.Sayi + " not gösteriliyor";
         }
 
-        /// <summary>Listede gösterilecek notlar (en son düzenlenen üstte).</summary>
-        private IReadOnlyList<Not> GorunenNotlar() => defter.Filtrele(null, null);
+        /// <summary>Arama ve kategori filtresine uyan notlar (en son düzenlenen üstte).</summary>
+        private IReadOnlyList<Not> GorunenNotlar() => defter.Filtrele(aramaMetni, kategoriFiltresi);
 
+        /// <summary>Düzenleyicideki ve filtredeki kategori listelerini notlardaki kategorilerle günceller.</summary>
         private void KategorileriYenile()
         {
+            IReadOnlyList<string> kategoriler = defter.Kategoriler();
+
             string yazilan = cmbKategori.Text;
             bool onceki = yukleniyor;
             yukleniyor = true;
             cmbKategori.BeginUpdate();
             cmbKategori.Items.Clear();
-            foreach (string k in defter.Kategoriler())
+            foreach (string k in kategoriler)
                 cmbKategori.Items.Add(k);
             cmbKategori.EndUpdate();
             cmbKategori.Text = yazilan;
             yukleniyor = onceki;
+
+            // Filtre listesi: seçili kategori artık yoksa "Tüm kategoriler"e dön
+            listeGuncelleniyor = true;
+            cmbKategoriFiltre.BeginUpdate();
+            cmbKategoriFiltre.Items.Clear();
+            cmbKategoriFiltre.Items.Add(TumKategoriler);
+            foreach (string k in kategoriler)
+                cmbKategoriFiltre.Items.Add(k);
+            int secim = kategoriFiltresi == null ? 0 : cmbKategoriFiltre.Items.IndexOf(kategoriFiltresi);
+            if (secim < 0)
+            {
+                secim = 0;
+                kategoriFiltresi = null;
+            }
+            cmbKategoriFiltre.SelectedIndex = secim;
+            cmbKategoriFiltre.EndUpdate();
+            listeGuncelleniyor = false;
+        }
+
+        private void TxtAra_TextChanged(object sender, EventArgs e)
+        {
+            aramaMetni = txtAra.Text;
+            NotListesiniYenile();
+        }
+
+        private void CmbKategoriFiltre_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (listeGuncelleniyor) return;
+            kategoriFiltresi = cmbKategoriFiltre.SelectedIndex <= 0 ? null : cmbKategoriFiltre.SelectedItem as string;
+            NotListesiniYenile();
         }
 
         private void LstNotlar_SelectedIndexChanged(object sender, EventArgs e)
@@ -479,6 +522,7 @@ namespace NotepadApp
             txtBaslik.Enabled = acik;
             cmbKategori.Enabled = acik;
             rtbIcerik.Enabled = acik;
+            tsBicim.Enabled = acik;
             btnKaydet.Enabled = acik;
             btnVazgec.Enabled = acik && duzenleyiciKirli;
             btnTxt.Enabled = acikNotId != null;
@@ -508,6 +552,114 @@ namespace NotepadApp
                 lblDurum.BackColor = KaydedildiRengi;
             }
             Text = "Not Defteri" + (dosyaKirli || duzenleyiciKirli ? " *" : "");
+        }
+
+        // ---------------------------------------------------------------
+        //  Zengin metin biçimlendirme (isteğe bağlı özellik)
+        // ---------------------------------------------------------------
+
+        private static readonly (string Ad, Color Renk)[] YaziRenkleri =
+        {
+            ("Siyah", Color.FromArgb(15, 23, 42)),
+            ("Kırmızı", Color.FromArgb(220, 38, 38)),
+            ("Mavi", Color.FromArgb(37, 99, 235)),
+            ("Yeşil", Color.FromArgb(22, 163, 74)),
+            ("Turuncu", Color.FromArgb(234, 88, 12)),
+            ("Mor", Color.FromArgb(126, 34, 206))
+        };
+
+        private void RenkMenusunuOlustur()
+        {
+            foreach (var (ad, renk) in YaziRenkleri)
+            {
+                var ornek = new Bitmap(14, 14);
+                using (Graphics g = Graphics.FromImage(ornek))
+                using (var firca = new SolidBrush(renk))
+                    g.FillRectangle(firca, 0, 0, 14, 14);
+
+                var oge = new ToolStripMenuItem(ad, ornek) { Tag = renk };
+                oge.Click += (s, e) => BicimUygula(() => rtbIcerik.SelectionColor = (Color)((ToolStripMenuItem)s).Tag, odaktanSonraTekrarla: true);
+                tsdRenk.DropDownItems.Add(oge);
+            }
+        }
+
+        private void TsbKalin_Click(object sender, EventArgs e) => YaziStiliniDegistir(FontStyle.Bold);
+        private void TsbItalik_Click(object sender, EventArgs e) => YaziStiliniDegistir(FontStyle.Italic);
+        private void TsbAltiCizili_Click(object sender, EventArgs e) => YaziStiliniDegistir(FontStyle.Underline);
+        private void TsbUstuCizili_Click(object sender, EventArgs e) => YaziStiliniDegistir(FontStyle.Strikeout);
+        private void TsbMadde_Click(object sender, EventArgs e) => BicimUygula(() => rtbIcerik.SelectionBullet = !rtbIcerik.SelectionBullet);
+
+        private void TsbBicimTemizle_Click(object sender, EventArgs e)
+        {
+            BicimUygula(() =>
+            {
+                rtbIcerik.SelectionFont = rtbIcerik.Font;
+                rtbIcerik.SelectionColor = rtbIcerik.ForeColor;
+                rtbIcerik.SelectionBullet = false;
+            });
+        }
+
+        /// <summary>Seçili metnin kalın/italik/altı çizili/üstü çizili özelliğini açıp kapatır.</summary>
+        private void YaziStiliniDegistir(FontStyle stil)
+        {
+            BicimUygula(() =>
+            {
+                // Seçim farklı yazı tipleri içeriyorsa SelectionFont null olur; o zaman varsayılan yazı tipi esas alınır
+                Font mevcut = rtbIcerik.SelectionFont ?? rtbIcerik.Font;
+                rtbIcerik.SelectionFont = new Font(mevcut, mevcut.Style ^ stil);
+            });
+        }
+
+        /// <summary>
+        /// Biçimi uygular. Biçim değişikliği metni değiştirmediği için "kaydedilmemiş değişiklik" elle işaretlenir.
+        /// </summary>
+        /// <param name="odaktanSonraTekrarla">
+        /// Açılır menüden (ör. yazı rengi) seçilen biçimler için true. Menü odağı düzenleyiciden alır;
+        /// imleç boş bir konumdaysa RichTextBox "sonra yazılacak metnin" biçimini odak dönünce unutur.
+        /// Bu yüzden odak geri verildikten sonra biçim bir kez daha uygulanır. Yalnızca aynı değeri
+        /// tekrar atayan işlemler için kullanılır (kalın/italik gibi aç-kapa işlemlerinde değil).
+        /// </param>
+        private void BicimUygula(Action islem, bool odaktanSonraTekrarla = false)
+        {
+            if (!rtbIcerik.Enabled) return;
+            islem();
+            Duzenleyici_Degisti(rtbIcerik, EventArgs.Empty);
+            BicimDugmeleriniGuncelle();
+
+            // Odak, açılır menü tamamen kapandıktan sonra düzenleyiciye verilir ki kullanıcı hemen yazabilsin
+            BeginInvoke(new Action(() =>
+            {
+                rtbIcerik.Focus();
+                if (odaktanSonraTekrarla) islem();
+            }));
+        }
+
+        private void RtbIcerik_SelectionChanged(object sender, EventArgs e) => BicimDugmeleriniGuncelle();
+
+        /// <summary>İmlecin bulunduğu metnin biçimine göre araç çubuğu düğmeleri basılı/kalkık gösterilir.</summary>
+        private void BicimDugmeleriniGuncelle()
+        {
+            Font f = rtbIcerik.SelectionFont;
+            tsbKalin.Checked = f != null && f.Bold;
+            tsbItalik.Checked = f != null && f.Italic;
+            tsbAltiCizili.Checked = f != null && f.Underline;
+            tsbUstuCizili.Checked = f != null && f.Strikeout;
+            tsbMadde.Checked = rtbIcerik.SelectionBullet;
+        }
+
+        /// <summary>Ctrl+B / Ctrl+I / Ctrl+U kısayolları.</summary>
+        private void RtbIcerik_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (!e.Control || e.Alt || e.Shift) return;
+            FontStyle? stil = e.KeyCode == Keys.B ? FontStyle.Bold
+                            : e.KeyCode == Keys.I ? FontStyle.Italic
+                            : e.KeyCode == Keys.U ? FontStyle.Underline
+                            : (FontStyle?)null;
+            if (stil == null) return;
+
+            YaziStiliniDegistir(stil.Value);
+            e.Handled = true;
+            e.SuppressKeyPress = true;
         }
 
         // ---------------------------------------------------------------
