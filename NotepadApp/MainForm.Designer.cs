@@ -190,14 +190,14 @@ namespace NotepadApp
             // lblDurum
             //
             lblDurum.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            lblDurum.BackColor = System.Drawing.Color.FromArgb(22, 163, 74);
+            lblDurum.BackColor = System.Drawing.Color.FromArgb(100, 116, 139);
             lblDurum.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
             lblDurum.ForeColor = System.Drawing.Color.White;
             lblDurum.Location = new System.Drawing.Point(808, 12);
             lblDurum.Name = "lblDurum";
             lblDurum.Size = new System.Drawing.Size(280, 36);
             lblDurum.TabIndex = 2;
-            lblDurum.Text = "●  KAYDEDİLDİ";
+            lblDurum.Text = "●  YÜKLENİYOR…";
             lblDurum.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             //
             // lblAltBaslik

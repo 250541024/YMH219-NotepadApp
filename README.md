@@ -54,7 +54,7 @@ Notlar şu dosyada saklanır:
 
 Dosya ilk kayıtta oluşturulur. **Dosya → Klasörü Aç** menüsü bu klasörü Dosya Gezgini'nde açar.
 
-## Özellikler
+## Temel Özellikler
 
 ### Zorunlu isterler
 
@@ -126,7 +126,7 @@ Arayüz, notları doğrudan değiştirmez. `NotDefteri`'nin metotlarını çağ�
 
 `Icerik` düz metni, `IcerikRtf` biçimli hâlini tutar. Arama ve `.txt` dışa aktarma düz metni kullanır. `Surum` alanı ileride dosya biçimi değişirse eski dosyaların tanınması için var.
 
-## Kısıtlamalar
+## Bilinen Sınırlamalar / Geliştirme Notları
 
 - Uygulama yalnızca Windows'ta çalışır (Windows Forms).
 - Notlar tek bir dosyada tutulur ve her kayıtta dosyanın tamamı yeniden yazılır. Birkaç bin nota kadar sorun olmaz, çok büyük not sayılarında bir veritabanı daha uygun olur.
